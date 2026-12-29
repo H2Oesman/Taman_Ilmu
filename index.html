@@ -46,18 +46,18 @@ body.dark{
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 [id]{scroll-margin-top:120px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;transition:background .2s,color .2s}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 KFGQPCHAFS, Inter,system-ui,-apple-system,"Segoe UI",sans-serif;transition:background .2s,color .2s}
 a{color:var(--accent)}
 .wrap{max-width:860px;margin:0 auto;padding:0 16px 80px}
 header.hero{text-align:center;padding:34px 16px 18px}
-.hero .bism{font-family:"Amiri Quran","Scheherazade New",serif;font-size:30px;color:var(--accent);direction:rtl;margin-bottom:6px}
+.hero .bism{font-family:KFGQPCHAFS, "Amiri Quran","Scheherazade New",serif;font-size:30px;color:var(--accent);direction:rtl;margin-bottom:6px}
 .hero h1{margin:0;font-size:26px;letter-spacing:-.01em}
 .hero p{margin:6px auto 0;color:var(--muted);max-width:620px}
 
 /* toolbar */
 .bar{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 .bar .inner{max-width:860px;margin:0 auto;padding:8px 16px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center}
-.tg{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 11px;font:600 13px Inter,system-ui,sans-serif;cursor:pointer;display:inline-flex;gap:5px;align-items:center;white-space:nowrap}
+.tg{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 11px;font:600 13px KFGQPCHAFS, Inter,system-ui,sans-serif;cursor:pointer;display:inline-flex;gap:5px;align-items:center;white-space:nowrap}
 .tg[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
 body.dark .tg[aria-pressed="true"]{color:#08130f}
 .tg:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
@@ -93,9 +93,9 @@ body.dark .card h2 .no{color:#08130f}
 .play.on{background:var(--accent);color:#fff}
 body.dark .play.on{color:#08130f}
 .body{flex:1;min-width:0}
-.ar{font-family:"Amiri Quran","Scheherazade New","Noto Naskh Arabic","Geeza Pro","Traditional Arabic",serif;font-size:var(--ar-size);line-height:2.15;direction:rtl;text-align:right;margin:2px 0 4px;border-radius:10px;padding:2px 6px;transition:background .2s, filter .2s}
-.ar.dua{font-family:"Scheherazade New","Amiri Quran",serif}
-.ar .an{font-family:"Amiri Quran",serif;color:var(--accent);font-size:.8em}
+.ar{font-family:KFGQPCHAFS, "Amiri Quran","Scheherazade New","Noto Naskh Arabic","Geeza Pro","Traditional Arabic",serif;font-size:var(--ar-size);line-height:2.15;direction:rtl;text-align:right;margin:2px 0 4px;border-radius:10px;padding:2px 6px;transition:background .2s, filter .2s}
+.ar.dua{font-family:KFGQPCHAFS, "Scheherazade New","Amiri Quran",serif}
+.ar .an{font-family:KFGQPCHAFS, "Amiri Quran",serif;color:var(--accent);font-size:.8em}
 .tr{font-style:italic;color:var(--muted);font-size:15px;margin:2px 0;text-align:right}
 .tl{font-size:15.5px;margin:2px 0 2px}
 .src{font-size:12.5px;color:var(--muted);margin-top:4px}
@@ -105,7 +105,7 @@ body.dark .play.on{color:#08130f}
 /* surah block */
 .surah-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:14px 0 4px;padding:8px 12px;border-radius:10px;background:var(--accent-soft)}
 .surah-head b{color:var(--accent)}
-.surah-head .arn{font-family:"Amiri Quran",serif;font-size:22px;color:var(--accent)}
+.surah-head .arn{font-family:KFGQPCHAFS, "Amiri Quran",serif;font-size:22px;color:var(--accent)}
 .verse{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px dotted var(--line)}
 .verse:first-child{border-top:0}
 .verse .play{width:32px;height:32px;font-size:13px;margin-top:8px}
@@ -189,7 +189,7 @@ body.dark .sarrow:hover{color:#08130f}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .25s;max-width:92vw;text-align:center;z-index:50}
 #toast.show{opacity:.95}
 footer{text-align:center;color:var(--muted);font-size:10.5px;line-height:1.5;margin-top:24px;padding:18px 10px 8px;border-top:1px solid var(--line)}
-footer p{margin:4px 0}.f-main{font-weight:600;color:var(--ink)}footer p{font-size:10.5px}.f-dua{line-height:1.5;max-width:640px;margin:8px auto 4px;font-style:normal}.f-ar{font-family:'Scheherazade New','Amiri Quran',serif;font-size:1.25em;font-style:normal}
+footer p{margin:4px 0}.f-main{font-weight:600;color:var(--ink)}footer p{font-size:10.5px}.f-dua{line-height:1.5;max-width:640px;margin:8px auto 4px;font-style:normal}.f-ar{font-family:KFGQPCHAFS, 'Scheherazade New','Amiri Quran',serif;font-size:1.25em;font-style:normal}
 .back-top{text-align:center;margin:26px 0 0;font-weight:600}.back-top a{text-decoration:none}
 
 @media (max-width:560px){ :root{--ar-size:26px} .tg{padding:4px 9px;font-size:12px} .sep{display:none} .bar .inner{gap:5px;padding:6px 8px} .hero h1{font-size:22px} .card{padding:14px 12px 6px} }
@@ -198,6 +198,12 @@ footer p{margin:4px 0}.f-main{font-weight:600;color:var(--ink)}footer p{font-siz
 .toc-link{white-space:normal} header.hero .tagline{color:var(--gold);font-weight:600;font-size:17px;margin:-4px 0 6px} .hub-note{text-align:center;color:var(--muted);font-size:14px;margin:4px 0 0}
 .toc-sub{margin-left:22px!important}.toc-sub .toc-link{font-size:14px;border-left-style:dashed;padding:6px 11px}
 .wip{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;font-size:11.5px;font-weight:600;letter-spacing:.2px;vertical-align:middle;background:#fdf1d6;color:#8a5a00;border:1px solid #e9c46a}body.dark .wip{background:#3a2f14;color:#f0c96a;border-color:#7a6224}
+</style>
+<style id="ti-quran-font">
+/* Arabic in the Mushaf Madinah typeface (KFGQPC Uthmanic Script HAFS, King Fahd Glorious Qur'an Printing Complex).
+   unicode-range keeps it to Arabic letters, so Latin text keeps its own font. */
+@font-face { font-family: KFGQPCHAFS; src: url("https://h2oesman.github.io/Taman_Ilmu/fonts/KFGQPC-Uthmanic-Script-HAFS.otf") format("opentype"); font-display: swap;
+  unicode-range: U+0600-060B, U+060D-061A, U+061C-061E, U+0620-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF; }
 </style>
 </head>
 <body>
