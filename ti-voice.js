@@ -5,7 +5,7 @@
    Say "bantuan" / "help" for the list. Speech is processed by the browser's speech service. */
 (function () {
   if (window.__tiVoice) return; window.__tiVoice = true;
-  const VER = 'v8';                                   // shown in the help list, to tell which copy a browser is running
+  const VER = 'v9';                                   // shown in the help list, to tell which copy a browser is running
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR) return;                                   // e.g. Firefox: no button at all
   const HUB = 'https://h2oesman.github.io/Taman_Ilmu/';
@@ -32,12 +32,12 @@
       done: '✓', already: 'Sudah', up: 'Gulir ke atas', down: 'Gulir ke bawah', top: 'Ke paling atas', bottom: 'Ke paling bawah',
       home: 'Ke halaman utama', hub: 'Ke Taman Ilmu', back: 'Kembali', next: 'Berikutnya', prev: 'Sebelumnya', stop: 'Audio dihentikan',
       search: 'Cari:', noSearch: 'Halaman ini tidak punya kotak pencarian.', choice: 'Pilihan', noChoice: 'Pilihan tidak ditemukan:',
-      close: 'Tutup', speed: 'Kecepatan',
+      close: 'Tutup', speed: 'Kecepatan', section: 'Bagian', noSection: 'Bagian tidak ditemukan:',
       helpTitle: 'Perintah suara (' + VER + ')',
       help: ['“turun” / “naik” — gulir satu layar', '“paling atas” / “paling bawah”', '“halaman utama” · “Taman Ilmu” · “kembali”',
         '“berikutnya” / “sebelumnya”', '“bahasa Inggris” / “bahasa Indonesia”', '“mode gelap” / “mode terang”',
         '“transliterasi” · “terjemahan” · “kecepatan 1,5”', '“pilih B” — jawaban kuis', '“cari Yasin” — isi kotak pencarian',
-        '“stop” — hentikan audio', 'atau sebut nama tombol / tautan yang terlihat, mis. “uji hafalan”, “Al-Fatihah”'],
+        '“bagian 3” / “ke bagian ketiga” — lompat ke bagian bernomor', '“stop” — hentikan audio', 'atau sebut nama tombol / tautan yang terlihat, mis. “uji hafalan”, “Al-Fatihah”'],
     },
     en: {
       btn: 'Voice commands — tap, then say a command (on a computer just rest the cursor here). Say “help” for the list.',
@@ -46,12 +46,12 @@
       done: '✓', already: 'Already', up: 'Scrolled up', down: 'Scrolled down', top: 'To the top', bottom: 'To the bottom',
       home: 'To the main page', hub: 'To the Garden of Knowledge', back: 'Back', next: 'Next', prev: 'Previous', stop: 'Audio stopped',
       search: 'Search:', noSearch: 'This page has no search box.', choice: 'Choice', noChoice: 'Choice not found:',
-      close: 'Close', speed: 'Speed',
+      close: 'Close', speed: 'Speed', section: 'Section', noSection: 'Section not found:',
       helpTitle: 'Voice commands (' + VER + ')',
       help: ['“scroll down” / “scroll up” — one screen', '“top” / “bottom”', '“main page” · “Garden of Knowledge” · “go back”',
         '“next” / “previous”', '“English” / “Indonesian”', '“dark mode” / “light mode”',
         '“transliteration” · “translation” · “speed 1.5”', '“choose B” — quiz answer', '“search Yasin” — fills the search box',
-        '“stop” — stop the audio', 'or say the name of any button / link you can see, e.g. “test memorisation”, “Al-Fatihah”'],
+        '“section 3” / “go to the third section” — jump to a numbered section', '“stop” — stop the audio', 'or say the name of any button / link you can see, e.g. “test memorisation”, “Al-Fatihah”'],
     },
   };
   const L = () => T[isEn() ? 'en' : 'id'];
@@ -189,10 +189,46 @@
   function scrollBy(dy) { const b = scrollBox(); if (b) b.scrollBy({ top: dy * b.clientHeight * .85, behavior: 'smooth' }); else window.scrollBy({ top: dy * innerHeight * .85, behavior: 'smooth' }); }
   function scrollEnd(top) { const b = scrollBox(); const t = b || window; const h = b ? b.scrollHeight : document.documentElement.scrollHeight; t.scrollTo({ top: top ? 0 : h, behavior: 'smooth' }); }
 
+  /* ---------- numbered sections ---------- */
+  const ORD = { pertama:1, kedua:2, ketiga:3, keempat:4, kelima:5, keenam:6, ketujuh:7, kedelapan:8, kesembilan:9, kesepuluh:10, kesebelas:11,
+    first:1, second:2, third:3, fourth:4, fifth:5, sixth:6, seventh:7, eighth:8, ninth:9, tenth:10, eleventh:11, twelfth:12, terakhir:-1, last:-1 };
+  const shown = el => { const t = el.innerText != null && visible(el) ? el.innerText : el.textContent; return (t || '').replace(/\s+/g, ' ').trim(); };
+  // the text of an element in the language shown now (pages keep both languages, one hidden)
+  function labelOf(el) {
+    const lang = isEn() ? 'en' : 'id', other = lang === 'en' ? 'id' : 'en';
+    if (!el.querySelector('[data-l], [lang]')) return shown(el);
+    const c = el.cloneNode(true);
+    c.querySelectorAll(`[data-l="${other}"], [lang="${other}"], [lang^="${other}-"], .${other}-only`).forEach(x => x.remove());
+    return (c.textContent || '').replace(/\s+/g, ' ').trim();
+  }
+  function goSection(n) {
+    const exact = t => n > 0 && new RegExp('^\\D{0,3}?' + n + '(?:[.)\\s]|$)').test(t);          // "3. …", "3 …"
+    const loose = t => n > 0 && new RegExp('^[^\\d]{1,24}?\\b' + n + '\\b').test(t);             // "Pertemuan 3 — …", "Session 3 …"
+    const links = [...document.querySelectorAll('.toc-link, #tocContent a, .toc a, nav a[href^="#"], .toc-list a')].filter(a => !a.closest('#tiVoiceBtn,#tiVoiceToast'));
+    const vis = links.filter(visible), pool = vis.length ? vis : links;
+    // 1) the page's own contents list: clicking it lets the page open the right page, tab or pop-up
+    let hit = n === -1 ? null : (pool.find(a => exact(labelOf(a))) || links.find(a => exact(labelOf(a))) || pool.find(a => loose(labelOf(a))) || links.find(a => loose(labelOf(a))));
+    if (!hit && n === -1) { const num = pool.filter(a => /^\D{0,3}?\d+[.)\s]/.test(labelOf(a))); hit = num[num.length - 1] || null; }
+    if (hit) { const title = labelOf(hit).replace(/^\D{0,3}?\d+[.)]?\s*/, '').slice(0, 60); activate(hit); return title; }
+    // 2) a heading that starts with the number ("3 Doa Sujud Tilawah")
+    const heads = [...document.querySelectorAll('h2, h3')].filter(visible);
+    let h = heads.find(x => exact(labelOf(x)));
+    // 3) otherwise the n-th heading on the page
+    if (!h) h = n === -1 ? heads[heads.length - 1] : heads[n - 1];
+    if (!h) return null;
+    h.scrollIntoView({ behavior: 'smooth', block: 'start' }); flash(h); return labelOf(h).replace(/^\d+\s*/, '').slice(0, 60);
+  }
+
   /* ---------- commands ---------- */
   const R = (re, fn) => ({ re, fn });
   const ok = msg => { say(`${L().done} ${esc(msg)}`); return true; };
   const COMMANDS = [
+    R(/^((ke|pergi ke|buka|lompat ke|go to|jump to|open|scroll to)\s+)?(the\s+)?(bagian|seksi|bab|pasal|poin|butir|section|part|chapter|point)\s+(nomor\s+|number\s+|no\s+|ke\s*)?(\d{1,3}|\w+)$|^((ke|go to|jump to)\s+)?(the\s+)?(\w+)\s+(bagian|section|part|chapter)$/, (m) => {
+      const tok = m[6] || m[10]; const n = /^\d+$/.test(tok) ? +tok : ORD[tok] || ORD['ke' + tok];
+      if (!n) return false;
+      const t = goSection(n);
+      if (t === null) { say(`${esc(L().noSection)} ${n > 0 ? n : ''}`); return true; }
+      return ok(`${L().section}${n > 0 ? ' ' + n : ''}${t ? ': ' + t : ''}`); }),
     R(/^(bantuan|tolong bantu|help|perintah( apa saja)?|daftar perintah|commands?|what can i say|apa yang bisa)( ya| dong)?$/, () => { showHelp(); return true; }),
     R(/^(paling atas|ke paling atas|ke atas sekali|awal( halaman)?|ke awal|top|go to (the )?top|to the top|back to top|scroll to (the )?top|atas sekali)$/, () => { scrollEnd(true); return ok(L().top); }),
     R(/^(paling bawah|ke paling bawah|ke bawah sekali|akhir( halaman)?|ke akhir|bottom|go to (the )?bottom|to the bottom|scroll to (the )?bottom|end of (the )?page|bawah sekali)$/, () => { scrollEnd(false); return ok(L().bottom); }),
