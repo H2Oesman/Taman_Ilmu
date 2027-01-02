@@ -100,14 +100,20 @@
   document.body.appendChild(btn); document.body.appendChild(toast);
   /* keep clear of the page's own buttons in the bottom-left corner */
   function place() {
-    let lift = 14;
-    document.querySelectorAll('body *').forEach(e => { if (e === btn || e === toast || btn.contains(e)) return;
-      const s = getComputedStyle(e); if (s.position !== 'fixed' && s.position !== 'sticky') return; if (s.display === 'none' || s.visibility === 'hidden') return;
-      const r = e.getBoundingClientRect(); if (r.width < 4 || r.height < 4 || r.width > innerWidth * .6) return;
-      if (r.left < 70 && r.bottom > innerHeight - 70 - (lift - 14) && r.top < innerHeight) lift = Math.max(lift, innerHeight - r.top + 8); });
-    btn.style.bottom = lift + 'px'; toast.style.bottom = (lift + 56) + 'px';
+    // iPhone/iPad Safari draws its address bar over the bottom of the page, so start higher there
+    let lift = IOS ? 96 : 14;
+    const vv = window.visualViewport; if (vv) lift += Math.max(0, Math.round(innerHeight - (vv.height + vv.offsetTop)));
+    let moved = true, guard = 0;
+    while (moved && guard++ < 8 && lift < innerHeight * .6) { moved = false;
+      document.querySelectorAll('body *').forEach(e => { if (e === btn || e === toast || btn.contains(e)) return;
+        const s = getComputedStyle(e); if (s.position !== 'fixed' && s.position !== 'sticky') return; if (s.display === 'none' || s.visibility === 'hidden') return;
+        const r = e.getBoundingClientRect(); if (r.width < 4 || r.height < 4 || r.width > innerWidth * .6 || r.left > 70) return;
+        const myTop = innerHeight - lift - 46, myBottom = innerHeight - lift;
+        if (r.top < myBottom + 6 && r.bottom > myTop - 6) { lift = Math.round(innerHeight - r.top + 8); moved = true; } }); }
+    btn.style.bottom = `calc(env(safe-area-inset-bottom, 0px) + ${lift}px)`;
+    toast.style.bottom = `calc(env(safe-area-inset-bottom, 0px) + ${lift + 56}px)`;
   }
-  setTimeout(place, 600); setTimeout(place, 2000); addEventListener('resize', () => setTimeout(place, 200));
+  setTimeout(place, 600); setTimeout(place, 2000); addEventListener('resize', () => setTimeout(place, 200)); if (window.visualViewport) visualViewport.addEventListener('resize', () => setTimeout(place, 200));
   const setBtnLabel = () => { btn.title = L().btn; btn.setAttribute('aria-label', L().btn); };
   setBtnLabel(); new MutationObserver(setBtnLabel).observe(document.body, { attributes: true, attributeFilter: ['class'], subtree: false });
   document.addEventListener('click', () => setTimeout(setBtnLabel, 50), true);
