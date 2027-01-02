@@ -196,6 +196,19 @@ footer p{margin:4px 0}.f-main{font-weight:600;color:var(--ink)}footer p{font-siz
 @media print{.bar,.play,.ctrl,.toc,.stepbar,.tg.mini{display:none!important} body.hafalan .ar{filter:none} body{background:#fff} .card{box-shadow:none;break-inside:avoid-page}}
 
 .toc-link{white-space:normal} header.hero .tagline{color:var(--gold);font-weight:600;font-size:17px;margin:-4px 0 6px} .hub-note{text-align:center;color:var(--muted);font-size:14px;margin:4px 0 0}
+.ti-search-wrap{position:relative;margin:6px 0 4px}
+.ti-search{width:100%;box-sizing:border-box;padding:10px 48px 10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:15px}
+.ti-search:focus{outline:2px solid var(--accent);outline-offset:1px}
+.ti-mic{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:16px;display:none;align-items:center;justify-content:center;padding:0}
+body.has-sr .ti-mic{display:inline-flex}
+.ti-search-wrap.vs-arm .ti-search{outline:2px dotted rgba(220,38,38,.55);outline-offset:1px}
+.ti-search-wrap.vs-on .ti-search{outline:2px dashed #d9534f;outline-offset:1px}
+.ti-search-wrap.vs-on .ti-mic{background:#d9534f;border-color:#d9534f;animation:tiPulse 1s ease-in-out infinite}
+@keyframes tiPulse{50%{transform:translateY(-50%) scale(1.12)}}
+@media (prefers-reduced-motion:reduce){.ti-search-wrap.vs-on .ti-mic{animation:none}}
+.ti-vs-note{font-size:13px;color:var(--muted);margin:2px 2px 0}.ti-vs-note:empty{display:none}
+.ti-none{color:var(--muted);font-size:14px;margin:8px 2px}
+.toc-hidden{display:none!important}
 .toc-sub{margin-left:22px!important}.toc-sub .toc-link{font-size:14px;border-left-style:dashed;padding:6px 11px}
 .wip{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;font-size:11.5px;font-weight:600;letter-spacing:.2px;vertical-align:middle;background:#fdf1d6;color:#8a5a00;border:1px solid #e9c46a}body.dark .wip{background:#3a2f14;color:#f0c96a;border-color:#7a6224}
 </style>
@@ -230,7 +243,7 @@ footer p{margin:4px 0}.f-main{font-weight:600;color:var(--ink)}footer p{font-siz
       <span class="toc-title">☰ <span data-l="id">Daftar Isi:</span><span data-l="en">Contents:</span> <span class="toc-tag"><span data-l="id">Mulai di Sini</span><span data-l="en">Start Here</span></span></span>
       <span class="toc-chevron" aria-hidden="true">▾</span>
     </button>
-    <div class="toc-content" id="tocContent"><div class="toc-group"><span data-l="id">Al-Qur&#39;an</span><span data-l="en">Qur&#39;an</span></div><ul class="toc-list"><li><a class="toc-link" href="https://h2oesman.github.io/Talaqi-Asasi/Quran_30_Juz.html"><span class="toc-label">1. <span data-l="id">Al-Qur'an 30 Juz — Belajar &amp; Menghafal</span><span data-l="en">Al-Qur'an 30 Juz — Study &amp; Memorise</span></span></a></li><li class="toc-sub"><a class="toc-link" href="https://h2oesman.github.io/Talaqi-Asasi/Peta_Tajwid.html"><span class="toc-label">↳ <span data-l="id">Peta Tajwid — Bagan Kelas Dijelaskan</span><span data-l="en">Tajwid Chart — Class Charts Explained</span></span></a></li><li class="toc-sub"><a class="toc-link" href="https://h2oesman.github.io/Talaqi-Asasi/Ayat_Sajdah.html"><span class="toc-label">↳ <span data-l="id">Ayat Sajdah &amp; Sujud Tilawah</span><span data-l="en">Prostration Verses &amp; Sujud Tilawah</span></span></a></li><li class="toc-sub"><a class="toc-link" href="https://h2oesman.github.io/Talaqi-Asasi/Lahn.html"><span class="toc-label">↳ <span data-l="id">Lahn — Kesalahan Membaca Al-Qur'an</span><span data-l="en">Lahn — Errors in Reciting the Qur'an</span></span></a></li></ul><div class="toc-group"><span data-l="id">Shalat</span><span data-l="en">Prayer</span></div><ul class="toc-list"><li><a class="toc-link" href="https://h2oesman.github.io/Kelas-Tadabbur-Bacaan-Shalat/Kunci_Jawaban_Kuis_Tadabbur_Bacaan_Shalat.html"><span class="toc-label">2. <span data-l="id">Kelas Tadabbur Bacaan Shalat — Kunci Jawaban Kuis</span><span data-l="en">Prayer Recitation Reflection Class — Quiz Answers</span> <span class="wip"><span data-l="id">Masih Digarap</span><span data-l="en">Work in Progress</span></span></span></a></li><li><a class="toc-link" href="https://h2oesman.github.io/Tahajjud-Witr-Duha-Prayer-Guide/Tahajjud_Witir"><span class="toc-label">3. <span data-l="id">Bacaan Shalat Tahajjud, Witir &amp; Dhuha</span><span data-l="en">Tahajjud, Witr &amp; Duha Prayer Guide</span></span></a></li></ul><div class="toc-group"><span data-l="id">Ilmu Mendalam</span><span data-l="en">Deeper Study</span></div><ul class="toc-list"><li><a class="toc-link" href="https://h2oesman.github.io/H2Oesman-QS-Theme-Explanation.githup.io/Tadabbur_Khutbah-Reflections_Sermon.html"><span class="toc-label">4. <span data-l="id">Tadabbur Al-Qur'an &amp; Khutbah Jum'at</span><span data-l="en">Qur'anic Reflections &amp; Friday Khutbah</span></span></a></li><li><a class="toc-link" href="https://h2oesman.github.io/Quranic-Arabic-Workbook/"><span class="toc-label">5. <span data-l="id">Memahami Bahasa Arab Al-Qur'an</span><span data-l="en">Understanding Quranic Arabic</span></span></a></li></ul><div class="toc-group"><span data-l="id">Haji &amp; Umrah</span><span data-l="en">Hajj &amp; Umrah</span></div><ul class="toc-list"><li><a class="toc-link" href="https://h2oesman.github.io/Hajj/Hajj.html"><span class="toc-label">6. <span data-l="id">Haji</span><span data-l="en">Hajj</span></span></a></li></ul></div>
+    <div class="toc-content" id="tocContent"><div class="ti-search-wrap"><input type="search" id="tiSearch" class="ti-search" autocomplete="off" data-ph-id="Cari halaman… (ketik atau ucapkan)" data-ph-en="Search pages… (type or speak)" aria-label="Cari / Search"><button type="button" id="tiMic" class="ti-mic" data-t-id="Cari dengan suara — sebutkan nama halaman (di komputer, arahkan kursor ke kotak pencarian)" data-t-en="Search by voice — say a page name (on a computer, rest the cursor on the search box)" aria-label="Voice search">🎤</button></div><div class="ti-vs-note" id="tiNote" aria-live="polite"></div><p class="ti-none" id="tiNone" hidden><span data-l="id">Tidak ada halaman yang cocok.</span><span data-l="en">No matching page.</span></p><div class="toc-group"><span data-l="id">Al-Qur&#39;an</span><span data-l="en">Qur&#39;an</span></div><ul class="toc-list"><li><a class="toc-link" data-k="quran alquran al quran 30 juz surah surat hafalan menghafal hafal memorise memorize memorisation talaqi talaqqi asasi mushaf ayat ayah" href="https://h2oesman.github.io/Talaqi-Asasi/Quran_30_Juz.html"><span class="toc-label">1. <span data-l="id">Al-Qur'an 30 Juz — Belajar &amp; Menghafal</span><span data-l="en">Al-Qur'an 30 Juz — Study &amp; Memorise</span></span></a></li><li class="toc-sub"><a class="toc-link" data-k="tajwid tajweed peta chart bagan hukum bacaan hijaiyah harakat tasydid makhraj" href="https://h2oesman.github.io/Talaqi-Asasi/Peta_Tajwid.html"><span class="toc-label">↳ <span data-l="id">Peta Tajwid — Bagan Kelas Dijelaskan</span><span data-l="en">Tajwid Chart — Class Charts Explained</span></span></a></li><li class="toc-sub"><a class="toc-link" data-k="sajdah sajda sujud tilawah prostration sujood" href="https://h2oesman.github.io/Talaqi-Asasi/Ayat_Sajdah.html"><span class="toc-label">↳ <span data-l="id">Ayat Sajdah &amp; Sujud Tilawah</span><span data-l="en">Prostration Verses &amp; Sujud Tilawah</span></span></a></li><li class="toc-sub"><a class="toc-link" data-k="lahn kesalahan salah membaca errors mistakes reciting jali khafi" href="https://h2oesman.github.io/Talaqi-Asasi/Lahn.html"><span class="toc-label">↳ <span data-l="id">Lahn — Kesalahan Membaca Al-Qur'an</span><span data-l="en">Lahn — Errors in Reciting the Qur'an</span></span></a></li></ul><div class="toc-group"><span data-l="id">Shalat</span><span data-l="en">Prayer</span></div><ul class="toc-list"><li><a class="toc-link" data-k="kelas tadabbur bacaan shalat salat sholat solat kuis quiz kunci jawaban answers prayer iftitah takbir niat" href="https://h2oesman.github.io/Kelas-Tadabbur-Bacaan-Shalat/Kunci_Jawaban_Kuis_Tadabbur_Bacaan_Shalat.html"><span class="toc-label">2. <span data-l="id">Kelas Tadabbur Bacaan Shalat — Kunci Jawaban Kuis</span><span data-l="en">Prayer Recitation Reflection Class — Quiz Answers</span> <span class="wip"><span data-l="id">Masih Digarap</span><span data-l="en">Work in Progress</span></span></span></a></li><li><a class="toc-link" data-k="tahajjud tahajud witir witr dhuha duha qunut shalat malam night prayer sholat" href="https://h2oesman.github.io/Tahajjud-Witr-Duha-Prayer-Guide/Tahajjud_Witir"><span class="toc-label">3. <span data-l="id">Bacaan Shalat Tahajjud, Witir &amp; Dhuha</span><span data-l="en">Tahajjud, Witr &amp; Duha Prayer Guide</span></span></a></li></ul><div class="toc-group"><span data-l="id">Ilmu Mendalam</span><span data-l="en">Deeper Study</span></div><ul class="toc-list"><li><a class="toc-link" data-k="tadabbur khutbah khotbah jumat jumaat friday sermon reflections renungan" href="https://h2oesman.github.io/H2Oesman-QS-Theme-Explanation.githup.io/Tadabbur_Khutbah-Reflections_Sermon.html"><span class="toc-label">4. <span data-l="id">Tadabbur Al-Qur'an &amp; Khutbah Jum'at</span><span data-l="en">Qur'anic Reflections &amp; Friday Khutbah</span></span></a></li><li><a class="toc-link" data-k="bahasa arab arabic quranic grammar nahwu sharaf kosakata vocabulary workbook" href="https://h2oesman.github.io/Quranic-Arabic-Workbook/"><span class="toc-label">5. <span data-l="id">Memahami Bahasa Arab Al-Qur'an</span><span data-l="en">Understanding Quranic Arabic</span></span></a></li></ul><div class="toc-group"><span data-l="id">Haji &amp; Umrah</span><span data-l="en">Hajj &amp; Umrah</span></div><ul class="toc-list"><li><a class="toc-link" data-k="haji hajj umrah umroh manasik mekkah makkah mecca" href="https://h2oesman.github.io/Hajj/Hajj.html"><span class="toc-label">6. <span data-l="id">Haji</span><span data-l="en">Hajj</span></span></a></li></ul></div>
   </nav>
 
   <footer id="siteFooter">
@@ -270,6 +283,85 @@ $('#toTop').onclick      = ()=>sc({top:0});
 $('#toBottom').onclick   = ()=>sc({top:document.documentElement.scrollHeight});
 try{ const hy=parseInt(new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{year:'numeric'}).format(new Date()),10); if(hy) document.querySelectorAll('.hy').forEach(e=>e.textContent=hy); }catch(e){}
 document.querySelectorAll('.gy').forEach(e=>e.textContent=new Date().getFullYear());
+/* ---------- Contents: search by typing or by voice ---------- */
+(function(){
+  const input=$('#tiSearch'), mic=$('#tiMic'), note=$('#tiNote'), none=$('#tiNone'), wrap=input.closest('.ti-search-wrap');
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  const en=()=>document.body.classList.contains('en');
+  const T={ id:{listen:'🎤 Mendengarkan… sebutkan nama halaman',nothing:'Tidak terdengar — coba lagi',near:'Paling mirip:',bad:'Kata itu tidak diterima di sini. Sebutkan nama halaman.',denied:'Mikrofon tidak diizinkan. Izinkan mikrofon di pengaturan browser.',open:'Tekan Enter atau ketuk untuk membuka:'},
+            en:{listen:'🎤 Listening… say a page name',nothing:'Nothing heard — try again',near:'Closest match:',bad:'That word is not accepted here. Please say a page name.',denied:'Microphone not allowed. Allow it in the browser settings.',open:'Press Enter or tap to open:'} };
+  const L=()=>T[en()?'en':'id'];
+  const labels=()=>{ input.placeholder=input.dataset[en()?'phEn':'phId']; mic.title=mic.dataset[en()?'tEn':'tId']; mic.setAttribute('aria-label',mic.title); };
+  labels(); $('#tLang').addEventListener('click',()=>{ labels(); note.textContent=''; filter(); });
+  if(SR) document.body.classList.add('has-sr');
+
+  /* words not accepted (English & Indonesian); browsers also mask rude words with asterisks */
+  const BAD=['fuck','fucking','fucker','motherfucker','shit','bullshit','bitch','bastard','asshole','arsehole','dick','dickhead','cock','cunt','pussy','prick','twat','wanker','slut','whore','nigger','nigga','faggot','fag','retard','porn','porno','sex','sexy','nude','naked','boobs','tits','penis','vagina','damn','goddamn','crap','piss','blowjob','dildo',
+    'anjing','anjir','anjay','bangsat','babi','kontol','memek','ngentot','entot','jancok','jancuk','cuk','asu','bajingan','brengsek','keparat','kampret','tai','tahi','taik','goblok','goblog','tolol','bego','idiot','bodoh','sinting','pelacur','lonte','perek','sundal','jablay','pantek','puki','pepek','bokep','cabul','mesum','telanjang','monyet','kunyuk','sialan'];
+  const BAD_RE=new RegExp('(^|[^a-z])('+BAD.join('|')+')(?=$|[^a-z])','i');
+  const isBad=t=>!!t&&(/\w\*+|\*{2,}/.test(t)||BAD_RE.test(t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')));
+
+  const norm=t=>(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/['‘’`ʿʾ-]/g,'').replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim();
+  const NUM={satu:1,one:1,first:1,pertama:1,dua:2,two:2,second:2,kedua:2,tiga:3,three:3,third:3,ketiga:3,empat:4,four:4,fourth:4,keempat:4,lima:5,five:5,fifth:5,kelima:5,enam:6,six:6,sixth:6,keenam:6};
+  const STOP=new Set(['halaman','page','buka','open','tolong','please','the','go','to','ke','saya','mau','ingin','show','tampilkan','nomor','number','no','yang','and','dan','of','untuk','for']);
+  const items=[...document.querySelectorAll('#tocContent .toc-list li')].map(li=>{ const a=li.querySelector('.toc-link');
+    const num=(a.querySelector('.toc-label').firstChild.textContent.match(/^\s*(\d+)\./)||[])[1]||'';
+    return {li,a,num,text:()=>norm([...a.querySelectorAll('[data-l]')].map(x=>x.textContent).join(' ')+' '+(a.dataset.k||''))}; });
+  const words=q=>norm(q).split(' ').filter(w=>w&&!STOP.has(w)).map(w=>NUM[w]?String(NUM[w]):w);
+  function filter(){
+    const ws=words(input.value); let shown=[];
+    items.forEach(it=>{ const t=it.text(), tw=t.split(' ');
+      const ok=!ws.length||ws.every(w=>/^\d+$/.test(w)?it.num===w:(t.includes(w)||tw.some(x=>x.startsWith(w))));
+      it.li.classList.toggle('toc-hidden',!ok); if(ok) shown.push(it); });
+    document.querySelectorAll('#tocContent .toc-group').forEach(g=>{ const ul=g.nextElementSibling; g.classList.toggle('toc-hidden',![...ul.children].some(li=>!li.classList.contains('toc-hidden'))); });
+    none.hidden=shown.length>0; items.forEach(it=>it.a.classList.remove('toc-active'));
+    return shown;
+  }
+  input.addEventListener('input',()=>{ if(isBad(input.value)){ input.value=''; note.textContent=L().bad; } else if(note.textContent===L().bad) note.textContent=''; filter(); });
+  input.addEventListener('keydown',e=>{ if(e.key==='Enter'){ const v=items.filter(it=>!it.li.classList.contains('toc-hidden')); if(v.length){ e.preventDefault(); v[0].a.click(); } } });
+
+  function simil(a,b){ if(!a.length||!b.length) return 0; let p=Array.from({length:b.length+1},(_,i)=>i);
+    for(let i=1;i<=a.length;i++){ const c=[i]; for(let j=1;j<=b.length;j++) c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1)); p=c; } return 1-p[b.length]/Math.max(a.length,b.length); }
+  function closest(q){ const ws=words(q).filter(w=>w.length>=3); if(!ws.length) return null; let best=null,bs=0,bw='';
+    items.forEach(it=>{ it.text().split(' ').filter(x=>x.length>=3).forEach(x=>ws.forEach(w=>{ const sc=simil(w,x); if(sc>bs){bs=sc;best=it;bw=x;} })); });
+    return bs>=0.7?bw:null; }
+  function choose(shown){ if(shown.length===1){ const a=shown[0].a; a.classList.add('toc-active'); a.focus({preventScroll:true}); a.scrollIntoView({block:'nearest',behavior:'smooth'});
+      note.textContent=L().open+' '+[...a.querySelectorAll(en()?'[data-l="en"]':'[data-l="id"]')].map(x=>x.textContent).join(' ').trim(); } }
+
+  let vs=null, disarm=()=>{};
+  function stop(){ if(!vs) return; const v=vs; vs=null; clearTimeout(v.t); wrap.classList.remove('vs-on'); try{v.r.abort();}catch(e){} }
+  function listen(){
+    if(vs){ stop(); return; }
+    const r=new SR(), v=vs={r,got:''};
+    r.lang=en()?'en-US':'id-ID'; r.continuous=false; r.interimResults=true; r.maxAlternatives=1;
+    wrap.classList.add('vs-on'); note.textContent=L().listen;
+    r.onresult=e=>{ if(vs!==v) return; let t=''; for(let i=0;i<e.results.length;i++) t+=e.results[i][0].transcript; v.got=t;
+      if(isBad(t)){ v.bad=true; input.value=''; filter(); try{r.stop();}catch(x){} return; }
+      input.value=t.trim(); filter(); };
+    r.onerror=e=>{ if(vs!==v) return; if(['not-allowed','service-not-allowed','audio-capture'].includes(e.error)) v.denied=true; };
+    r.onend=()=>{ if(vs!==v) return; vs=null; clearTimeout(v.t); wrap.classList.remove('vs-on');
+      if(v.denied){ note.textContent=L().denied; return; }
+      if(v.bad||isBad(v.got)){ input.value=''; filter(); note.textContent=L().bad; return; }
+      if(!v.got.trim()){ note.textContent=L().nothing; return; }
+      note.textContent=''; let shown=filter();
+      if(!shown.length){ const c=closest(v.got); if(c){ input.value=c; shown=filter(); note.textContent=`${L().near} ${c} (“${v.got.trim()}”)`; } }
+      if(shown.length===1){ const n=note.textContent; choose(shown); if(n.startsWith(L().near)) note.textContent=n+' · '+note.textContent; } };
+    v.t=setTimeout(()=>{ if(vs===v) try{r.stop();}catch(e){} },7000);
+    try{ r.start(); }catch(e){ vs=null; wrap.classList.remove('vs-on'); }
+  }
+  mic.addEventListener('click',e=>{ e.preventDefault(); disarm(); if(SR) listen(); });
+  /* on a computer, resting the cursor on the empty search box opens the mic */
+  if(SR && window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches){
+    let arm=null,t=null;
+    const off=()=>{ clearTimeout(t); if(arm) arm.classList.remove('vs-arm'); arm=null; };
+    disarm=()=>{ off(); arm=wrap.matches(':hover')?wrap:null; };
+    wrap.addEventListener('mouseenter',()=>{ if(arm===wrap||vs||input.value.trim()) return; off(); arm=wrap; wrap.classList.add('vs-arm');
+      t=setTimeout(()=>{ off(); arm=wrap; if(!vs&&!input.value.trim()&&document.activeElement!==input) listen(); },700); });
+    wrap.addEventListener('mouseleave',()=>{ off(); });
+    input.addEventListener('focus',()=>{ clearTimeout(t); wrap.classList.remove('vs-arm'); });
+  }
+})();
 </script>
+<script src="https://h2oesman.github.io/Taman_Ilmu/ti-voice.js" defer></script>
 </body>
 </html>
