@@ -255,9 +255,14 @@
     const r = new SR(), st = rec = { r, alts: [], got: '' };
     r.lang = isEn() ? 'en-US' : 'id-ID'; r.continuous = false; r.interimResults = true; r.maxAlternatives = IOS ? 1 : 3;
     btn.classList.add('on'); say(esc(L().listen), 0);
-    r.onresult = e => { if (rec !== st) return; let t = ''; st.alts = [];
-      for (let i = 0; i < e.results.length; i++) { t += e.results[i][0].transcript; if (e.results[i].isFinal) st.alts = [...e.results[i]].map(a => a.transcript); }
-      st.got = t; if (!isBad(t)) say(`🎤 ${esc(t)}`, 0); };
+    // Safari's results are array-like but not always iterable, so read them by index
+    const alt = (res, k) => { const x = res[k] || (res.item && res.item(k)); return x ? String(x.transcript || '') : ''; };
+    r.onresult = e => { if (rec !== st) return; let t = '';
+      for (let i = 0; i < e.results.length; i++) t += alt(e.results[i], 0);
+      st.got = t;
+      try { const last = e.results[e.results.length - 1];
+        if (last && last.isFinal) { st.alts = []; for (let k = 0; k < (last.length || 1); k++) { const a = alt(last, k); if (a) st.alts.push(a); } } } catch (x) {}
+      if (!isBad(t)) say(`🎤 ${esc(t)}`, 0); };
     r.onerror = e => { if (rec !== st) return; if (['not-allowed', 'service-not-allowed', 'audio-capture'].includes(e.error)) st.denied = true; };
     r.onend = () => { if (rec !== st) return; rec = null; clearTimeout(st.t); btn.classList.remove('on');
       if (st.denied) return say(esc(L().denied), 5000);
