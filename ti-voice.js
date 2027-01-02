@@ -5,7 +5,7 @@
    Say "bantuan" / "help" for the list. Speech is processed by the browser's speech service. */
 (function () {
   if (window.__tiVoice) return; window.__tiVoice = true;
-  const VER = 'v10';                                   // shown in the help list, to tell which copy a browser is running
+  const VER = 'v11';                                   // shown in the help list, to tell which copy a browser is running
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR) return;                                   // e.g. Firefox: no button at all
   const HUB = 'https://h2oesman.github.io/Taman_Ilmu/';
@@ -32,12 +32,12 @@
       done: '✓', already: 'Sudah', up: 'Gulir ke atas', down: 'Gulir ke bawah', top: 'Ke paling atas', bottom: 'Ke paling bawah',
       home: 'Ke halaman utama', hub: 'Ke Taman Ilmu', back: 'Kembali', next: 'Berikutnya', prev: 'Sebelumnya', stop: 'Audio dihentikan',
       search: 'Cari:', noSearch: 'Halaman ini tidak punya kotak pencarian.', choice: 'Pilihan', noChoice: 'Pilihan tidak ditemukan:',
-      close: 'Tutup', speed: 'Kecepatan', section: 'Bagian', noSection: 'Bagian tidak ditemukan:', sub: 'Subbagian', noSub: 'Subbagian tidak ditemukan di bagian ini:',
+      close: 'Tutup', speed: 'Kecepatan', section: 'Bagian', noSection: 'Bagian tidak ditemukan:', sub: 'Subbagian', noSub: 'Subbagian tidak ditemukan di bagian ini:', item: 'Nomor', ayah: 'Ayat', q: 'Soal', step: 'Langkah', noItem: 'Nomor itu tidak ada di bagian ini:',
       helpTitle: 'Perintah suara (' + VER + ')',
       help: ['“turun” / “naik” — gulir satu layar', '“paling atas” / “paling bawah”', '“halaman utama” · “Taman Ilmu” · “kembali”',
         '“berikutnya” / “sebelumnya”', '“bahasa Inggris” / “bahasa Indonesia”', '“mode gelap” / “mode terang”',
         '“transliterasi” · “terjemahan” · “kecepatan 1,5”', '“pilih B” — jawaban kuis', '“cari Yasin” — isi kotak pencarian',
-        '“bagian 3” / “ke bagian ketiga” — lompat ke bagian bernomor', '“subbagian 2” · “subbagian berikutnya” · “bagian 3.2” — bagian kecil di dalam bagian ini', '“stop” — hentikan audio', 'atau sebut nama tombol / tautan yang terlihat, mis. “uji hafalan”, “Al-Fatihah”'],
+        '“bagian 3” / “ke bagian ketiga” — lompat ke bagian bernomor', '“subbagian 2” · “subbagian berikutnya” · “bagian 3.2” — bagian kecil di dalam bagian ini', '“nomor 5” · “ayat 7” · “soal 3” · “langkah 2” · “nomor berikutnya” — butir bernomor di bagian ini', '“stop” — hentikan audio', 'atau sebut nama tombol / tautan yang terlihat, mis. “uji hafalan”, “Al-Fatihah”'],
     },
     en: {
       btn: 'Voice commands — tap, then say a command (on a computer just rest the cursor here). Say “help” for the list.',
@@ -46,12 +46,12 @@
       done: '✓', already: 'Already', up: 'Scrolled up', down: 'Scrolled down', top: 'To the top', bottom: 'To the bottom',
       home: 'To the main page', hub: 'To the Garden of Knowledge', back: 'Back', next: 'Next', prev: 'Previous', stop: 'Audio stopped',
       search: 'Search:', noSearch: 'This page has no search box.', choice: 'Choice', noChoice: 'Choice not found:',
-      close: 'Close', speed: 'Speed', section: 'Section', noSection: 'Section not found:', sub: 'Subsection', noSub: 'No such subsection in this section:',
+      close: 'Close', speed: 'Speed', section: 'Section', noSection: 'Section not found:', sub: 'Subsection', noSub: 'No such subsection in this section:', item: 'Item', ayah: 'Verse', q: 'Question', step: 'Step', noItem: 'No such numbered item in this section:',
       helpTitle: 'Voice commands (' + VER + ')',
       help: ['“scroll down” / “scroll up” — one screen', '“top” / “bottom”', '“main page” · “Garden of Knowledge” · “go back”',
         '“next” / “previous”', '“English” / “Indonesian”', '“dark mode” / “light mode”',
         '“transliteration” · “translation” · “speed 1.5”', '“choose B” — quiz answer', '“search Yasin” — fills the search box',
-        '“section 3” / “go to the third section” — jump to a numbered section', '“subsection 2” · “next subsection” · “section 3.2” — parts inside the current section', '“stop” — stop the audio', 'or say the name of any button / link you can see, e.g. “test memorisation”, “Al-Fatihah”'],
+        '“section 3” / “go to the third section” — jump to a numbered section', '“subsection 2” · “next subsection” · “section 3.2” — parts inside the current section', '“item 5” · “verse 7” · “question 3” · “step 2” · “next item” — numbered items in this section', '“stop” — stop the audio', 'or say the name of any button / link you can see, e.g. “test memorisation”, “Al-Fatihah”'],
     },
   };
   const L = () => T[isEn() ? 'en' : 'id'];
@@ -248,10 +248,72 @@
     return { t: labelOf(el).replace(/[▶▾▸►]/g, '').trim().slice(0, 60), s: sec ? labelOf(sec).replace(/\s+/g, ' ').slice(0, 40) : '' };
   }
 
+  /* ---------- numbered items (list items, ayat, quiz questions, steps) in the section being read ---------- */
+  const NUMRE = /^\D{0,3}?(\d{1,3})(?!\d)/;
+  function itemScope() {
+    const pop = [...document.querySelectorAll('.quiz-pop.open .quiz-pop-body, .pdf-pop.open .pdf-body, [role=dialog][open], dialog[open], .modal.open')].filter(visible).pop();
+    if (pop) return { root: pop, from: null, to: null };
+    const { sec } = subsections(); if (!sec) return { root: document.body, from: null, to: null };
+    const all = [...document.querySelectorAll('h2' + (document.querySelector('.toc-link') ? '' : ', h3'))].filter(visible);
+    const to = all.find(h => sec.compareDocumentPosition(h) & Node.DOCUMENT_POSITION_FOLLOWING) || null;
+    return { root: document.body, from: sec, to };
+  }
+  function numbered(sc, kind) {
+    const inRange = e => (!sc.from || (sc.from.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING)) && (!sc.to || (e.compareDocumentPosition(sc.to) & Node.DOCUMENT_POSITION_FOLLOWING));
+    const sel = kind === 'ayah' ? '.ayah, [data-a], [id^="a-"], .verse, .ayat, li, p, div, article, summary'
+      : 'li, p, div, article, section, summary, tr, dt, label, h3, h4, h5, .ayah, .q, [class*="question"], [class*="step"]';
+    const out = [];
+    sc.root.querySelectorAll(sel).forEach(e => { if (e.closest('#tiVoiceBtn,#tiVoiceToast,.toc-box,#urutan,nav,header,footer,.toc') || !inRange(e) || !visible(e)) return;
+      let n = null; const am = kind === 'ayah' && (e.id || '').match(/^a-\d+-(\d+)$/);
+      if (am) n = +am[1]; else if (kind === 'ayah' && e.dataset && e.dataset.a) n = +e.dataset.a;
+      else { const t = (e.innerText || '').trim(); if (t.length > 4000) return; const m = t.match(NUMRE); if (m) n = +m[1]; }
+      if (n !== null) out.push({ e, n }); });
+    return out;
+  }
+  let lastItem = null;
+  function olItem(sc, n) {   // plain numbered lists (1. 2. 3. drawn by the browser, not written in the text)
+    const ol = [...sc.root.querySelectorAll('ol')].filter(o => visible(o) && !o.closest('.toc-box,#urutan,nav,.toc') && (!sc.from || (sc.from.compareDocumentPosition(o) & Node.DOCUMENT_POSITION_FOLLOWING)) && (!sc.to || (o.compareDocumentPosition(sc.to) & Node.DOCUMENT_POSITION_FOLLOWING)))[0];
+    if (!ol) return null; const st = +(ol.getAttribute('start') || 1); return ol.children[n - st] || null;
+  }
+  function pick(list, n) { const c = list.filter(x => x.n === n && !list.some(y => y.e !== x.e && x.e.contains(y.e) && y.n !== n)); return c.length ? c[0].e : null; }
+  function goItem(n, kind, dir) {
+    let sc = itemScope(), list = numbered(sc, kind), el = null;
+    if (dir && lastItem && lastItem.isConnected && lastItem.tagName === 'LI' && lastItem.parentElement.tagName === 'OL' && !list.some(x => x.e === lastItem) && visible(lastItem)) {
+      const sib = dir > 0 ? lastItem.nextElementSibling : lastItem.previousElementSibling;
+      if (sib) { const ol = lastItem.parentElement, num = [...ol.children].indexOf(sib) + +(ol.getAttribute('start') || 1);
+        lastItem = sib; sib.scrollIntoView({ behavior: 'smooth', block: 'center' }); flash(sib); return { n: num, t: (sib.innerText || '').trim().replace(/\s+/g, ' ').slice(0, 60) }; } }
+    if (dir) { const base = lastItem && lastItem.isConnected ? (list.find(x => x.e === lastItem) || {}).n : null;
+      const cur = base != null ? base : (list.filter(x => x.e.getBoundingClientRect().top <= 150).pop() || {}).n || 0; n = cur + dir; if (n < 1) return null; }
+    el = pick(list, n) || (kind !== 'ayah' && !dir ? olItem(sc, n) : null);
+    // a verse of the open surah that is in another part: let the Qur'an page open it
+    if (!el && kind === 'ayah') { const t = document.querySelector('.quiz-pop.open .pdf-title'); const m = t && t.innerText.match(/^\s*(\d{1,3})\./);
+      if (m && document.querySelector('[data-open-seg]')) { const a = document.createElement('a'); a.dataset.jump = `a-${m[1]}-${n}`; a.hidden = true; document.body.appendChild(a); a.click(); a.remove();
+        const got = document.getElementById(`a-${m[1]}-${n}`); if (got) { lastItem = got; setTimeout(() => flash(got), 600); return { n, t: '' }; }
+        return { n, t: '', pending: true }; } }
+    if (!el && sc.from) {   // not in this section: the nearest one further down the page
+      const all = numbered({ root: document.body, from: null, to: null }, kind).filter(x => x.n === n);
+      const below = all.filter(x => x.e.getBoundingClientRect().top > -20 && !all.some(y => y.e !== x.e && x.e.contains(y.e)));
+      el = (below[0] || {}).e || null; }
+    if (!el) return null;
+    lastItem = el; el.scrollIntoView({ behavior: 'smooth', block: 'center' }); flash(el);
+    return { n, t: (el.innerText || '').trim().replace(/\s+/g, ' ').replace(NUMRE, '').replace(/^[.)\s:—-]+/, '').slice(0, 60) };
+  }
+
   /* ---------- commands ---------- */
   const R = (re, fn) => ({ re, fn });
   const ok = msg => { say(`${L().done} ${esc(msg)}`); return true; };
   const COMMANDS = [
+    R(/^(ke\s+|go to\s+|jump to\s+)?(the\s+)?(nomor|no|butir|poin|item|point|number|soal|pertanyaan|question|ayat|ayah|verse|langkah|step)\s+(berikutnya|selanjutnya|next|sebelumnya|previous|prev)$|^(next|previous|prev)\s+(item|point|question|verse|ayah|step)$/, (m) => {
+      const w = m[3] || m[6], kind = /^(ayat|ayah|verse)$/.test(w) ? 'ayah' : 'item', dir = /^(berikutnya|selanjutnya|next)$/.test(m[4] || m[5]) ? 1 : -1;
+      const r = goItem(0, kind, dir); if (!r) { say(esc(L().noItem)); return true; }
+      const lab = kind === 'ayah' ? L().ayah : /^(soal|pertanyaan|question)$/.test(w) ? L().q : /^(langkah|step)$/.test(w) ? L().step : L().item;
+      return ok(`${lab} ${r.n}${r.t ? ': ' + r.t : ''}`); }),
+    R(/^(ke\s+|go to\s+|jump to\s+)?(the\s+)?(nomor|no|butir|poin|item|point|number|soal|pertanyaan|question|ayat|ayah|verse|langkah|step)\s+(nomor\s+|number\s+|ke\s*)?(\d{1,3}|\w+)$|^((ke|go to|jump to)\s+)?(the\s+)?(\w+)\s+(item|point|question|verse|step)$/, (m) => {
+      const w = m[3] || m[10], tok = m[5] || m[9]; const n = /^\d+$/.test(tok) ? +tok : ORD[tok] || ORD['ke' + tok]; if (!n || n < 1) return false;
+      const kind = /^(ayat|ayah|verse)$/.test(w) ? 'ayah' : 'item';
+      const r = goItem(n, kind); if (!r) { say(`${esc(L().noItem)} ${n}`); return true; }
+      const lab = kind === 'ayah' ? L().ayah : /^(soal|pertanyaan|question)$/.test(w) ? L().q : /^(langkah|step)$/.test(w) ? L().step : L().item;
+      return ok(`${lab} ${n}${r.t ? ': ' + r.t : ''}`); }),
     R(/^(ke\s+|go to\s+|jump to\s+)?(the\s+)?(sub ?bagian|sub ?bab|anak bagian|bagian kecil|sub ?seksi|sub ?poin|sub-?section|sub ?part|sub ?chapter)\s+(berikutnya|selanjutnya|next|sebelumnya|previous|prev)$|^(next|previous|prev) sub-? ?section$/, (m) => {
       const w = m[4] || m[5]; const r = goSub(0, /^(berikutnya|selanjutnya|next)$/.test(w) ? 1 : -1);
       if (!r) { say(esc(L().noSub)); return true; } return ok(`${L().sub}: ${r.t}`); }),
@@ -262,7 +324,7 @@
     R(/^((ke|pergi ke|buka|lompat ke|go to|jump to|open|scroll to)\s+)?(the\s+)?(bagian|seksi|bab|pasal|section|part|chapter)\s+(nomor\s+|number\s+|no\s+)?(\d{1,3})\.(\d{1,2})$/, (m) => {
       const a = +m[6], b = +m[7]; const t = goSection(a); if (t === null) { say(`${esc(L().noSection)} ${a}`); return true; }
       setTimeout(() => { const r = goSub(b, 0, a); say(r ? `${L().done} ${esc(L().section)} ${a}.${b}: ${esc(r.t)}` : `${esc(L().noSub)} ${a}.${b}`); }, 900); return true; }),
-    R(/^((ke|pergi ke|buka|lompat ke|go to|jump to|open|scroll to)\s+)?(the\s+)?(bagian|seksi|bab|pasal|poin|butir|section|part|chapter|point)\s+(nomor\s+|number\s+|no\s+|ke\s*)?(\d{1,3}|\w+)$|^((ke|go to|jump to)\s+)?(the\s+)?(\w+)\s+(bagian|section|part|chapter)$/, (m) => {
+    R(/^((ke|pergi ke|buka|lompat ke|go to|jump to|open|scroll to)\s+)?(the\s+)?(bagian|seksi|bab|pasal|section|part|chapter)\s+(nomor\s+|number\s+|no\s+|ke\s*)?(\d{1,3}|\w+)$|^((ke|go to|jump to)\s+)?(the\s+)?(\w+)\s+(bagian|section|part|chapter)$/, (m) => {
       const tok = m[6] || m[10]; const n = /^\d+$/.test(tok) ? +tok : ORD[tok] || ORD['ke' + tok];
       if (!n) return false;
       const t = goSection(n);
