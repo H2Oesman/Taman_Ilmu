@@ -5,10 +5,14 @@
    Say "bantuan" / "help" for the list. Speech is processed by the browser's speech service. */
 (function () {
   if (window.__tiVoice) return; window.__tiVoice = true;
-  const VER = 'v6';                                   // shown in the help list, to tell which copy a browser is running
+  const VER = 'v7';                                   // shown in the help list, to tell which copy a browser is running
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR) return;                                   // e.g. Firefox: no button at all
   const HUB = 'https://h2oesman.github.io/Taman_Ilmu/';
+  const T0 = Date.now(), LOG = [];
+  const lg = m => { LOG.push(((Date.now() - T0) / 1000).toFixed(1) + 's ' + m); if (LOG.length > 20) LOG.shift(); };
+  try { ['start', 'stop', 'abort'].forEach(k => { const o = SR.prototype[k]; if (typeof o !== 'function') return;
+    SR.prototype[k] = function () { lg(k + (this.__ti ? '' : '(page)')); return o.apply(this, arguments); }; }); } catch (e) {}
   const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   if (/(^|[?&#])(novoice|nomic)\b/i.test(location.search + location.hash)) return;
 
@@ -251,9 +255,10 @@
 
   /* ---------- listening ---------- */
   let rec = null;
+  function st0stop() { if (rec) { rec.userStop = true; try { rec.r.stop(); } catch (e) {} } }
   function listen() {
-    if (rec) { try { rec.stop(); } catch (e) {} return; }
-    const r = new SR(), st = rec = { r, alts: [], got: '' };
+    if (rec) { st0stop(); return; }
+    const r = new SR(), st = rec = { r, alts: [], got: '', t0: Date.now(), tries: (arguments[0] || 0) }; r.__ti = 1; lg('tap/listen ' + st.tries);
     r.lang = isEn() ? 'en-US' : 'id-ID'; r.continuous = false; r.interimResults = true; r.maxAlternatives = IOS ? 1 : 3;
     btn.classList.add('on'); say(esc(L().listen), 0);
     // Safari's results are array-like but not always iterable, so read them by index
@@ -264,12 +269,15 @@
       try { const last = e.results[e.results.length - 1];
         if (last && last.isFinal) { st.alts = []; for (let k = 0; k < (last.length || 1); k++) { const a = alt(last, k); if (a) st.alts.push(a); } } } catch (x) {}
       if (!isBad(t)) say(`🎤 ${esc(t)}`, 0); };
-    st.ev = []; r.onstart = () => st.ev.push('start'); r.onaudiostart = () => st.ev.push('audio'); r.onspeechstart = () => st.ev.push('speech');
-    r.onerror = e => { if (rec !== st) return; st.err = e.error || 'error'; st.ev.push('err:' + st.err); if (['not-allowed', 'service-not-allowed', 'audio-capture'].includes(e.error)) st.denied = true; };
+    st.ev = []; const tm = () => ((Date.now() - st.t0) / 1000).toFixed(1);
+    r.onstart = () => st.ev.push('start@' + tm()); r.onaudiostart = () => st.ev.push('audio@' + tm()); r.onspeechstart = () => st.ev.push('speech@' + tm()); r.onaudioend = () => st.ev.push('audioend@' + tm());
+    r.onerror = e => { if (rec !== st) return; st.err = e.error || 'error'; st.ev.push('err:' + st.err + '@' + tm() + (e.message ? ' ' + e.message : '')); if (['not-allowed', 'service-not-allowed', 'audio-capture'].includes(e.error)) st.denied = true; };
     r.onend = () => { if (rec !== st) return; rec = null; clearTimeout(st.t); btn.classList.remove('on');
       if (st.denied) return say(esc(L().denied), 5000);
       const heard = st.got.trim();
-      if (!heard) return say(`${esc(L().nothing)} <small style="opacity:.7">(${esc(VER)} · ${esc(r.lang)} · ${esc((st.ev || []).join(', ') || 'no events')})</small>`, 8000);
+      // Safari sometimes drops the first attempt ("aborted") straight away: try once more by itself
+      if (!heard && st.err === 'aborted' && !st.userStop && st.tries < 1 && Date.now() - st.t0 < 3000) { lg('retry'); setTimeout(() => listen(st.tries + 1), 250); return; }
+      if (!heard) return say(`${esc(L().nothing)} <small style="opacity:.7">(${esc(VER)} · ${esc(r.lang)} · ${esc((st.ev || []).join(', ') || 'no events')} · ${Math.round((Date.now() - st.t0) / 100) / 10}s · ${esc(LOG.slice(-8).join(' | '))})</small>`, 12000);
       if (isBad(heard) || st.alts.some(isBad)) return say(esc(L().bad));
       const tries = [heard].concat(st.alts.filter(a => a.trim() && a.trim() !== heard));
       for (const t of tries) if (run(t)) return;
@@ -278,11 +286,12 @@
     try { r.start(); } catch (e) { rec = null; btn.classList.remove('on'); say(`${esc(L().nothing)} <small style="opacity:.7">(${esc(VER)} · start: ${esc(e.name || e.message || e)})</small>`, 8000); }
   }
   let armT = null, armed = false;
-  btn.addEventListener('click', e => { e.preventDefault(); clearTimeout(armT); btn.classList.remove('arm'); armed = true; listen(); });
+  btn.addEventListener('click', e => { e.preventDefault(); clearTimeout(armT); btn.classList.remove('arm'); armed = true; lg('click'); listen(); });
   if (window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches) {
     btn.addEventListener('mouseenter', () => { if (armed || rec) return; btn.classList.add('arm'); armT = setTimeout(() => { btn.classList.remove('arm'); armed = true; if (!rec) listen(); }, 700); });
     btn.addEventListener('mouseleave', () => { clearTimeout(armT); btn.classList.remove('arm'); armed = false; });
   }
   /* keyboard: Alt+V (Option+V on a Mac) starts listening */
   document.addEventListener('keydown', e => { if (e.altKey && !e.ctrlKey && !e.metaKey && (e.code === 'KeyV')) { e.preventDefault(); listen(); } });
+  document.addEventListener('visibilitychange', () => lg('visibility ' + document.visibilityState));
 })();
