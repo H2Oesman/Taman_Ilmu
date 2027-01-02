@@ -5,6 +5,7 @@
    Say "bantuan" / "help" for the list. Speech is processed by the browser's speech service. */
 (function () {
   if (window.__tiVoice) return; window.__tiVoice = true;
+  const VER = 'v6';                                   // shown in the help list, to tell which copy a browser is running
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR) return;                                   // e.g. Firefox: no button at all
   const HUB = 'https://h2oesman.github.io/Taman_Ilmu/';
@@ -28,7 +29,7 @@
       home: 'Ke halaman utama', hub: 'Ke Taman Ilmu', back: 'Kembali', next: 'Berikutnya', prev: 'Sebelumnya', stop: 'Audio dihentikan',
       search: 'Cari:', noSearch: 'Halaman ini tidak punya kotak pencarian.', choice: 'Pilihan', noChoice: 'Pilihan tidak ditemukan:',
       close: 'Tutup', speed: 'Kecepatan',
-      helpTitle: 'Perintah suara',
+      helpTitle: 'Perintah suara (' + VER + ')',
       help: ['“turun” / “naik” — gulir satu layar', '“paling atas” / “paling bawah”', '“halaman utama” · “Taman Ilmu” · “kembali”',
         '“berikutnya” / “sebelumnya”', '“bahasa Inggris” / “bahasa Indonesia”', '“mode gelap” / “mode terang”',
         '“transliterasi” · “terjemahan” · “kecepatan 1,5”', '“pilih B” — jawaban kuis', '“cari Yasin” — isi kotak pencarian',
@@ -42,7 +43,7 @@
       home: 'To the main page', hub: 'To the Garden of Knowledge', back: 'Back', next: 'Next', prev: 'Previous', stop: 'Audio stopped',
       search: 'Search:', noSearch: 'This page has no search box.', choice: 'Choice', noChoice: 'Choice not found:',
       close: 'Close', speed: 'Speed',
-      helpTitle: 'Voice commands',
+      helpTitle: 'Voice commands (' + VER + ')',
       help: ['“scroll down” / “scroll up” — one screen', '“top” / “bottom”', '“main page” · “Garden of Knowledge” · “go back”',
         '“next” / “previous”', '“English” / “Indonesian”', '“dark mode” / “light mode”',
         '“transliteration” · “translation” · “speed 1.5”', '“choose B” — quiz answer', '“search Yasin” — fills the search box',
@@ -263,17 +264,18 @@
       try { const last = e.results[e.results.length - 1];
         if (last && last.isFinal) { st.alts = []; for (let k = 0; k < (last.length || 1); k++) { const a = alt(last, k); if (a) st.alts.push(a); } } } catch (x) {}
       if (!isBad(t)) say(`🎤 ${esc(t)}`, 0); };
-    r.onerror = e => { if (rec !== st) return; if (['not-allowed', 'service-not-allowed', 'audio-capture'].includes(e.error)) st.denied = true; };
+    st.ev = []; r.onstart = () => st.ev.push('start'); r.onaudiostart = () => st.ev.push('audio'); r.onspeechstart = () => st.ev.push('speech');
+    r.onerror = e => { if (rec !== st) return; st.err = e.error || 'error'; st.ev.push('err:' + st.err); if (['not-allowed', 'service-not-allowed', 'audio-capture'].includes(e.error)) st.denied = true; };
     r.onend = () => { if (rec !== st) return; rec = null; clearTimeout(st.t); btn.classList.remove('on');
       if (st.denied) return say(esc(L().denied), 5000);
       const heard = st.got.trim();
-      if (!heard) return say(esc(L().nothing));
+      if (!heard) return say(`${esc(L().nothing)} <small style="opacity:.7">(${esc(VER)} · ${esc(r.lang)} · ${esc((st.ev || []).join(', ') || 'no events')})</small>`, 8000);
       if (isBad(heard) || st.alts.some(isBad)) return say(esc(L().bad));
       const tries = [heard].concat(st.alts.filter(a => a.trim() && a.trim() !== heard));
       for (const t of tries) if (run(t)) return;
       say(`${esc(L().unknown)} “${esc(heard)}” — ${isEn() ? 'say “help”' : 'ucapkan “bantuan”'}`, 5000); };
     st.t = setTimeout(() => { if (rec === st) try { r.stop(); } catch (e) {} }, 8000);
-    try { r.start(); } catch (e) { rec = null; btn.classList.remove('on'); }
+    try { r.start(); } catch (e) { rec = null; btn.classList.remove('on'); say(`${esc(L().nothing)} <small style="opacity:.7">(${esc(VER)} · start: ${esc(e.name || e.message || e)})</small>`, 8000); }
   }
   let armT = null, armed = false;
   btn.addEventListener('click', e => { e.preventDefault(); clearTimeout(armT); btn.classList.remove('arm'); armed = true; listen(); });
