@@ -5,7 +5,7 @@
    Say "bantuan" / "help" for the list. Speech is processed by the browser's speech service. */
 (function () {
   if (window.__tiVoice) return; window.__tiVoice = true;
-  const VER = 'v7';                                   // shown in the help list, to tell which copy a browser is running
+  const VER = 'v8';                                   // shown in the help list, to tell which copy a browser is running
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR) return;                                   // e.g. Firefox: no button at all
   const HUB = 'https://h2oesman.github.io/Taman_Ilmu/';
@@ -232,7 +232,7 @@
     R(/^(cari|carikan|search|search for|find|temukan)\s+(.+)$/, (m) => {
       const inp = SEARCH(); if (!inp) { say(esc(L().noSearch)); return true; }
       const box = inp.closest('.toc-box'); if (box && !visible(inp)) { const h = box.querySelector('.toc-header, [id^="toc-header"]'); if (h) h.click(); }
-      const q = m[2].replace(/^(surah|surat|sura|halaman|page)\s+/, '');
+      const q = m[2].replace(/^(surah|surat|sura)\s+/, '').replace(/^(halaman|page)\s+(?!\d)/, '');
       inp.value = q; inp.dispatchEvent(new Event('input', { bubbles: true })); inp.scrollIntoView({ block: 'center', behavior: 'smooth' }); flash(inp);
       return ok(`${L().search} ${q}`); }),
     R(/^(pilih|pilihan|jawab|jawaban|jawabannya|opsi|answer|choose|option|select|pick)\s+(huruf |letter )?([a-z]{1,3})$/, (m) => {
@@ -258,7 +258,9 @@
   function st0stop() { if (rec) { rec.userStop = true; try { rec.r.stop(); } catch (e) {} } }
   function listen() {
     if (rec) { st0stop(); return; }
-    const r = new SR(), st = rec = { r, alts: [], got: '', t0: Date.now(), tries: (arguments[0] || 0) }; r.__ti = 1; lg('tap/listen ' + st.tries);
+    // one recogniser for the whole page, shared with the page's own mics: iPhone Safari hears
+    // only silence from a second new recogniser, but keeps working when the same one is reused
+    const r = (window.__tiSR || (window.__tiSR = new SR())), st = rec = { r, alts: [], got: '', t0: Date.now(), tries: (arguments[0] || 0) }; r.__ti = 1; lg('tap/listen ' + st.tries);
     r.lang = isEn() ? 'en-US' : 'id-ID'; r.continuous = false; r.interimResults = true; r.maxAlternatives = IOS ? 1 : 3;
     btn.classList.add('on'); say(esc(L().listen), 0);
     // Safari's results are array-like but not always iterable, so read them by index
@@ -270,9 +272,10 @@
         if (last && last.isFinal) { st.alts = []; for (let k = 0; k < (last.length || 1); k++) { const a = alt(last, k); if (a) st.alts.push(a); } } } catch (x) {}
       if (!isBad(t)) say(`🎤 ${esc(t)}`, 0); };
     st.ev = []; const tm = () => ((Date.now() - st.t0) / 1000).toFixed(1);
-    r.onstart = () => st.ev.push('start@' + tm()); r.onaudiostart = () => st.ev.push('audio@' + tm()); r.onspeechstart = () => st.ev.push('speech@' + tm()); r.onaudioend = () => st.ev.push('audioend@' + tm());
+    r.onstart = () => { st.started = true; st.ev.push('start@' + tm()); }; r.onaudiostart = () => st.ev.push('audio@' + tm()); r.onspeechstart = () => st.ev.push('speech@' + tm()); r.onaudioend = () => st.ev.push('audioend@' + tm());
     r.onerror = e => { if (rec !== st) return; st.err = e.error || 'error'; st.ev.push('err:' + st.err + '@' + tm() + (e.message ? ' ' + e.message : '')); if (['not-allowed', 'service-not-allowed', 'audio-capture'].includes(e.error)) st.denied = true; };
-    r.onend = () => { if (rec !== st) return; rec = null; clearTimeout(st.t); btn.classList.remove('on');
+    r.onend = () => { if (rec !== st || !st.started) return; rec = null;   // an 'end' before our start belongs to the previous use
+      clearTimeout(st.t); btn.classList.remove('on');
       if (st.denied) return say(esc(L().denied), 5000);
       const heard = st.got.trim();
       // Safari sometimes drops the first attempt ("aborted") straight away: try once more by itself
@@ -282,8 +285,10 @@
       const tries = [heard].concat(st.alts.filter(a => a.trim() && a.trim() !== heard));
       for (const t of tries) if (run(t)) return;
       say(`${esc(L().unknown)} “${esc(heard)}” — ${isEn() ? 'say “help”' : 'ucapkan “bantuan”'}`, 5000); };
-    st.t = setTimeout(() => { if (rec === st) try { r.stop(); } catch (e) {} }, 8000);
-    try { r.start(); } catch (e) { rec = null; btn.classList.remove('on'); say(`${esc(L().nothing)} <small style="opacity:.7">(${esc(VER)} · start: ${esc(e.name || e.message || e)})</small>`, 8000); }
+    st.t = setTimeout(() => { if (rec !== st) return; if (!st.started) { rec = null; btn.classList.remove('on'); try { r.abort(); } catch (e) {} say(`${esc(L().nothing)} <small style="opacity:.7">(${esc(VER)} · not started)</small>`, 8000); return; } try { r.stop(); } catch (e) {} }, 8000);
+    const go = n => { try { r.start(); } catch (e) { if (n < 6 && rec === st) { setTimeout(() => go(n + 1), 300); return; }
+      rec = null; btn.classList.remove('on'); say(`${esc(L().nothing)} <small style="opacity:.7">(${esc(VER)} · start: ${esc(e.name || e.message || e)})</small>`, 8000); } };
+    go(0);
   }
   let armT = null, armed = false;
   btn.addEventListener('click', e => { e.preventDefault(); clearTimeout(armT); btn.classList.remove('arm'); armed = true; lg('click'); listen(); });

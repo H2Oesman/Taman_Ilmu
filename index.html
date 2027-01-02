@@ -332,22 +332,24 @@ document.querySelectorAll('.gy').forEach(e=>e.textContent=new Date().getFullYear
   function stop(){ if(!vs) return; const v=vs; vs=null; clearTimeout(v.t); wrap.classList.remove('vs-on'); try{v.r.abort();}catch(e){} }
   function listen(){
     if(vs){ stop(); return; }
-    const r=new SR(), v=vs={r,got:''};
+    const r=(window.__tiSR||(window.__tiSR=new SR())), v=vs={r,got:''};   // reuse one recogniser (iPhone hears only silence from a new one)
     r.lang=en()?'en-US':'id-ID'; r.continuous=false; r.interimResults=true; r.maxAlternatives=1;
     wrap.classList.add('vs-on'); note.textContent=L().listen;
     r.onresult=e=>{ if(vs!==v) return; let t=''; for(let i=0;i<e.results.length;i++) t+=e.results[i][0].transcript; v.got=t;
       if(isBad(t)){ v.bad=true; input.value=''; filter(); try{r.stop();}catch(x){} return; }
       input.value=t.trim(); filter(); };
     r.onerror=e=>{ if(vs!==v) return; if(['not-allowed','service-not-allowed','audio-capture'].includes(e.error)) v.denied=true; };
-    r.onend=()=>{ if(vs!==v) return; vs=null; clearTimeout(v.t); wrap.classList.remove('vs-on');
+    r.onstart=()=>{ v.started=true; };
+    r.onend=()=>{ if(vs!==v||!v.started) return; vs=null; clearTimeout(v.t); wrap.classList.remove('vs-on');
       if(v.denied){ note.textContent=L().denied; return; }
       if(v.bad||isBad(v.got)){ input.value=''; filter(); note.textContent=L().bad; return; }
       if(!v.got.trim()){ note.textContent=L().nothing; return; }
       note.textContent=''; let shown=filter();
       if(!shown.length){ const c=closest(v.got); if(c){ input.value=c; shown=filter(); note.textContent=`${L().near} ${c} (“${v.got.trim()}”)`; } }
       if(shown.length===1){ const n=note.textContent; choose(shown); if(n.startsWith(L().near)) note.textContent=n+' · '+note.textContent; } };
-    v.t=setTimeout(()=>{ if(vs===v) try{r.stop();}catch(e){} },7000);
-    try{ r.start(); }catch(e){ vs=null; wrap.classList.remove('vs-on'); }
+    v.t=setTimeout(()=>{ if(vs!==v) return; if(!v.started){ vs=null; wrap.classList.remove('vs-on'); note.textContent=L().nothing; try{r.abort();}catch(e){} return; } try{r.stop();}catch(e){} },7000);
+    const go=n=>{ try{ r.start(); }catch(e){ if(n<6&&vs===v){ setTimeout(()=>go(n+1),300); return; } vs=null; wrap.classList.remove('vs-on'); } };
+    go(0);
   }
   mic.addEventListener('click',e=>{ e.preventDefault(); disarm(); if(SR) listen(); });
   /* on a computer, resting the cursor on the empty search box opens the mic */
